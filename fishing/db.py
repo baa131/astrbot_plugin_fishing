@@ -207,11 +207,12 @@ class FishingDB:
             conn.commit()
     
     def update_user_coins(self, user_id: str, amount: int) -> None:
-        """更新用户金币"""
+        """更新用户金币（用户不存在时先按初始金币建户，避免金币变更静默丢失）"""
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
+            self._ensure_user_exists(cursor, user_id)
             cursor.execute('''
-                UPDATE user_fishing 
+                UPDATE user_fishing
                 SET coins = coins + ?
                 WHERE user_id = ?
             ''', (amount, user_id))
